@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="dark" data-theme="gold">
+<html lang="en" data-mode="dark" data-theme="gold" data-font="esports">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>EXECUTORS JR — Official Guild Website</title>
   <meta name="description" content="Official Website of EXECUTORS JR Free Fire Esports Guild Sri Lanka. Guild War Heroes, Match Schedules, Results, Bena x Chala Top-Up Store & Designs." />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#07090f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EXECUTORS JR" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Orbitron:wght@600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&family=Orbitron:wght@600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -341,6 +348,25 @@
             <button type="button" class="seg-btn" data-set-mode="dark">🌙 Dark</button>
             <button type="button" class="seg-btn" data-set-mode="light">☀️ Light</button>
           </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Font Style</div>
+            <div class="setting-desc">Switch between Gaming Esports font and Clean Professional font.</div>
+          </div>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn active" data-set-font="esports">🎮 Esports</button>
+            <button type="button" class="seg-btn" data-set-font="professional">💼 Pro Clean</button>
+          </div>
+        </div>
+
+        <div class="setting-row" id="pwa-install-row">
+          <div>
+            <div class="setting-title">Install as App (PWA)</div>
+            <div class="setting-desc">Add EXECUTORS JR to your phone Home Screen with the official guild logo.</div>
+          </div>
+          <button type="button" class="btn-small primary" id="btn-install-pwa">📲 Install App</button>
         </div>
 
         <div class="setting-row column-row">

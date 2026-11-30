@@ -36,6 +36,22 @@
   --font-body: 'Outfit', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+
+/* Professional Clean Font Mode */
+[data-font="professional"] {
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-font="professional"] .login-heading,
+[data-font="professional"] .header-guild-name,
+[data-font="professional"] .section-title,
+[data-font="professional"] .tab-btn,
+[data-font="professional"] .btn-portal,
+[data-font="professional"] .splash-caption {
+  letter-spacing: -0.01em;
+}
+
 /* Accent Theme Variations */
 [data-theme="crimson"] {
   --accent: #ff3b5c;

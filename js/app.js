@@ -21,6 +21,7 @@
     prefs: {
       mode: "dark",
       theme: "gold",
+      font: "esports",
       reduceAnimations: false
     }
   };
@@ -84,6 +85,7 @@
   function applyPrefs() {
     document.documentElement.setAttribute("data-mode", state.prefs.mode);
     document.documentElement.setAttribute("data-theme", state.prefs.theme);
+    document.documentElement.setAttribute("data-font", state.prefs.font || "esports");
     document.body.classList.toggle("reduce-animations", Boolean(state.prefs.reduceAnimations));
 
     if (window.EXJRBgFX) {
@@ -98,6 +100,9 @@
     });
     document.querySelectorAll("[data-set-theme]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.setTheme === state.prefs.theme);
+    });
+    document.querySelectorAll("[data-set-font]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.setFont === (state.prefs.font || "esports"));
     });
   }
 
@@ -1497,6 +1502,41 @@
       })
     );
 
+    document.querySelectorAll("[data-set-font]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        state.prefs.font = btn.dataset.setFont;
+        applyPrefs();
+        savePrefs();
+        showToast(
+          state.prefs.font === "professional" ? "Font: Professional Clean" : "Font: Esports Gaming",
+          "success"
+        );
+      })
+    );
+
+    // PWA Install Prompt Handling
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    const installBtn = document.getElementById("btn-install-pwa");
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === "accepted") {
+            showToast("EXECUTORS JR App installing to Home Screen!", "success");
+          }
+          deferredInstallPrompt = null;
+        } else {
+          showToast("Browser Menu (⋮ / Share) → 'Add to Home Screen' ඔබලා install කරන්න.", "info");
+        }
+      });
+    }
+
     // Cloud Sync Settings Buttons (Elder Only)
     document.getElementById("btn-save-endpoint").addEventListener("click", async () => {
       const url = document.getElementById("cloud-endpoint-input").value.trim();
@@ -1572,4 +1612,13 @@
   startClock();
   bindEvents();
   runSplashIntro();
+
+  // Register PWA Service Worker
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.warn("SW registration skipped:", err);
+      });
+    });
+  }
 })();
