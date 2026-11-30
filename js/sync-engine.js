@@ -170,6 +170,10 @@ window.EXJRSync = (function () {
         })
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
+      const json = await res.json().catch(() => ({ ok: true }));
+      if (json && json.ok === false) {
+        throw new Error(json.error || "Cloud save rejected");
+      }
       notifyListeners("SHEET LIVE");
       return { ok: true, mode: "cloud" };
     } catch (err) {
@@ -215,7 +219,7 @@ window.EXJRSync = (function () {
    * Compresses an uploaded image file cleanly into a lightweight JPEG Data URL
    * so it loads super fast on budget phones and fits easily inside Google Sheets cells.
    */
-  function compressImageToDataURL(file, maxWidth = 720, quality = 0.72) {
+  function compressImageToDataURL(file, maxWidth = 640, quality = 0.65) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("Failed to read file"));
@@ -244,6 +248,34 @@ window.EXJRSync = (function () {
 
   loadInitial();
 
+
+  /**
+   * Converts Google Drive share links (e.g. drive.google.com/file/d/ID/view)
+   * into direct embeddable image URLs so they display properly in <img> tags.
+   */
+  function normalizePhotoUrl(rawUrl) {
+    const u = String(rawUrl || "").trim();
+    if (!u || u.startsWith("data:") || u.startsWith("assets/")) return u;
+
+    // Match /file/d/<ID>/ or ?id=<ID> or &id=<ID>
+    let match = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (!match) match = u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?.*?id=([a-zA-Z0-9_-]+)/);
+    if (match && match[1]) {
+      return `https://lh3.googleusercontent.com/d/${match[1]}=w1200`;
+    }
+    return u;
+  }
+
+  function getPhotoFallbackUrl(rawUrl) {
+    const u = String(rawUrl || "").trim();
+    const match = u.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/)
+      || u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (match && match[1]) {
+      return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1200`;
+    }
+    return "";
+  }
+
   return {
     getData,
     saveData,
@@ -254,6 +286,8 @@ window.EXJRSync = (function () {
     subscribe,
     startPolling,
     stopPolling,
-    compressImageToDataURL
+    compressImageToDataURL,
+    normalizePhotoUrl,
+    getPhotoFallbackUrl
   };
 })();

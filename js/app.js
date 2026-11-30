@@ -540,7 +540,11 @@
                        </div>
                        ${
                          r.photo
-                           ? `<img src="${esc(r.photo)}" alt="${esc(r.title)}" class="result-photo-thumb" data-lightbox-src="${esc(r.photo)}" data-lightbox-cap="${esc(r.title)}" />`
+                           ? (() => {
+                               const srcUrl = window.EXJRSync.normalizePhotoUrl(r.photo);
+                               const fbUrl = window.EXJRSync.getPhotoFallbackUrl(srcUrl);
+                               return `<img src="${esc(srcUrl)}" referrerpolicy="no-referrer" ${fbUrl ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(fbUrl)}';}"` : ""} alt="${esc(r.title)}" class="result-photo-thumb" data-lightbox-src="${esc(srcUrl)}" data-lightbox-cap="${esc(r.title)}" />`;
+                             })()
                            : ""
                        }
                      </div>`
@@ -786,8 +790,12 @@
           .map(
             (des, i) => `
           <article class="glass-card design-card">
-            <div class="design-img-box" data-lightbox-src="${esc(des.photo || "assets/logo.jpg")}" data-lightbox-cap="${esc(des.title)}">
-              <img src="${esc(des.photo || "assets/logo.jpg")}" alt="${esc(des.title)}" loading="lazy" />
+            ${(() => {
+              const srcUrl = window.EXJRSync.normalizePhotoUrl(des.photo || "assets/logo.jpg");
+              const fbUrl = window.EXJRSync.getPhotoFallbackUrl(srcUrl);
+              return `<div class="design-img-box" data-lightbox-src="${esc(srcUrl)}" data-lightbox-cap="${esc(des.title)}">
+              <img src="${esc(srcUrl)}" referrerpolicy="no-referrer" ${fbUrl ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(fbUrl)}';}"` : ""} alt="${esc(des.title)}" loading="lazy" />`;
+            })()}
               <span class="design-cat-badge">${esc(des.category || "DESIGN")}</span>
             </div>
             <div class="design-meta">
@@ -938,7 +946,13 @@
   async function commitChange(newData, message) {
     const res = await window.EXJRSync.saveData(newData, state.elderName, state.elderPassword);
     renderActiveTab();
-    showToast(res.mode === "cloud" ? `${message} — Synced Live to Sheet!` : `${message} — Updated Live!`, "success");
+    if (res.ok && res.mode === "cloud") {
+      showToast(`${message} — Synced Live to Sheet!`, "success");
+    } else if (!res.ok && res.error) {
+      showToast(`Cloud Sync Error: ${res.error} (Update Code.gs!)`, "error");
+    } else {
+      showToast(`${message} — Updated Locally!`, "success");
+    }
   }
 
   function openPresetModal(title, fieldsHtml, onSubmit) {
@@ -969,8 +983,10 @@
       });
       urlInput.addEventListener("input", () => {
         if (previewImg) {
-          if (urlInput.value.trim()) {
-            previewImg.src = urlInput.value.trim();
+          const norm = window.EXJRSync.normalizePhotoUrl(urlInput.value.trim());
+          if (norm) {
+            previewImg.referrerPolicy = "no-referrer";
+            previewImg.src = norm;
             previewImg.classList.remove("hidden");
           } else {
             previewImg.classList.add("hidden");
@@ -1190,7 +1206,7 @@
           mode: fd.get("mode").trim(),
           map: fd.get("map").trim(),
           date: fd.get("date").trim(),
-          photo: fd.get("photo").trim(),
+          photo: window.EXJRSync.normalizePhotoUrl(fd.get("photo").trim()),
           notes: fd.get("notes").trim()
         };
         if (index !== null) d.results[index] = item;
@@ -1306,7 +1322,7 @@
           title: fd.get("title").trim(),
           category: fd.get("category"),
           designer: fd.get("designer").trim(),
-          photo: fd.get("photo").trim(),
+          photo: window.EXJRSync.normalizePhotoUrl(fd.get("photo").trim()),
           description: fd.get("description").trim()
         };
         if (index !== null) d.designs[index] = item;
@@ -1332,7 +1348,7 @@
   function bindLightboxTriggers() {
     tabContent.querySelectorAll("[data-lightbox-src]").forEach((el) => {
       el.addEventListener("click", () => {
-        document.getElementById("lightbox-img").src = el.dataset.lightboxSrc;
+        const lbImg = document.getElementById("lightbox-img"); lbImg.referrerPolicy = "no-referrer"; lbImg.src = el.dataset.lightboxSrc;
         document.getElementById("lightbox-caption").textContent = el.dataset.lightboxCap || "";
         openModal("lightbox-modal");
       });
