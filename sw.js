@@ -4,7 +4,7 @@
  * Google Sheets / Backend API requests strictly network-first for live sync.
  */
 
-const CACHE_NAME = "exjr-pwa-v1";
+const CACHE_NAME = "exjr-pwa-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",

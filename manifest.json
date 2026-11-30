@@ -1,14 +1,22 @@
 {
+  "id": "./",
   "name": "EXECUTORS JR — Official Guild App",
   "short_name": "EXECUTORS JR",
   "description": "Official Web App of EXECUTORS JR Free Fire Esports Guild Sri Lanka. Guild War Heroes, Match Schedules, Results, Top-Up Store & Designs.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#07090f",
   "theme_color": "#07090f",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "./assets/icon-192.png",
