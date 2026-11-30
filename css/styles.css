@@ -2343,3 +2343,15 @@ body.reduce-animations .modal-card {
     padding: 26px 20px 24px;
   }
 }
+
+
+/* Standalone PWA Fullscreen Safe-Area Support (Notch / Status Bar) */
+@media all and (display-mode: standalone), all and (display-mode: fullscreen) {
+  .login-view {
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+  .app-header {
+    padding-top: env(safe-area-inset-top);
+  }
+}
